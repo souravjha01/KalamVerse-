@@ -33,7 +33,7 @@ const WriteModal = () => {
 
   if (!isWriteModalOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!content.trim()) return;
 
@@ -43,27 +43,13 @@ const WriteModal = () => {
       return;
     }
 
-    const newPost = {
-      id: `post-${Date.now()}`,
+    await addPost({
       type,
-      title: type === 'story' ? (title.trim() || 'Untitled Manuscript') : null,
-      author: {
-        name: user?.name || 'Sourav Jha',
-        role: user?.role || 'Author & Creator',
-        isVerified: true,
-        avatar: user?.avatar || 'SJ',
-        username: user?.username || '@sourav_kalam',
-      },
-      timestamp: 'Just now',
+      title: type === 'story' ? (title.trim() || 'Untitled Manuscript') : '',
       genre,
       content: content.trim(),
-      coverImage: type === 'story' && coverImage ? coverImage : null,
-      stats: { likes: 1, comments: 0, reposts: 0 },
-      isLikedByMe: true,
-      isBookmarkedByMe: false,
-    };
-
-    addPost(newPost);
+      coverImage: type === 'story' && coverImage ? coverImage : '',
+    });
     // Reset fields and close
     setTitle('');
     setContent('');
@@ -162,7 +148,7 @@ const WriteModal = () => {
                       {user?.avatar || 'SJ'}
                     </div>
                     <div>
-                      <p className="font-semibold text-kv-text text-sm">{user?.name || 'Sourav Jha'}</p>
+                      <p className="font-semibold text-kv-text text-sm">{user?.name || 'Author'}</p>
                       <p className="text-xs text-kv-textMuted">{genre} · Just now</p>
                     </div>
                   </div>

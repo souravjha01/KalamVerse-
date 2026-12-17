@@ -10,8 +10,8 @@ const navItems = [
   { name: 'Home',          path: '/home',          icon: Home },
   { name: 'Explore',       path: '/explore',        icon: Compass },
   { name: 'VerseConnect',  path: '/verse-connect',  icon: Sparkles, highlight: true },
-  { name: 'Messages',      path: '/messages',       icon: MessageSquare, badge: 1 },
-  { name: 'Notifications', path: '/notifications',  icon: Bell, badge: 2 },
+  { name: 'Messages',      path: '/messages',       icon: MessageSquare },
+  { name: 'Notifications', path: '/notifications',  icon: Bell },
   { name: 'Profile',       path: '/profile',        icon: User },
 ];
 

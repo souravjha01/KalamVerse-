@@ -1,64 +1,81 @@
-import React, { useState } from 'react';
-import { MapPin, Link as LinkIcon, Calendar, Edit3, Share2, Book, Award, Sparkles, CheckCircle2, ShieldCheck, Feather } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { MapPin, Link as LinkIcon, Calendar, Edit3, Share2, Book, CheckCircle2, Feather, X, Check } from 'lucide-react';
 import clsx from 'clsx';
 import FeedPost from '../components/feed/FeedPost';
 import useAuthStore from '../store/useAuthStore';
 import usePostStore from '../store/usePostStore';
 
-const manuscripts = [
-  {
-    title: 'Echoes of Syntax',
-    genre: 'Cyberpunk & Sci-Fi Novel',
-    wordCount: '84,500 words',
-    status: 'Ready for Publishing',
-    statusColor: 'text-emerald-400 bg-emerald-400/10 border-emerald-400/30',
-    summary: 'A disillusioned neural programmer discovers that unauthorized memories circulating on the black market are lines of code designed to dismantle corporate reality.',
-  },
-  {
-    title: 'Soliloquies of the Electric Rain',
-    genre: 'Poetry Collection',
-    wordCount: '48 poems',
-    status: 'Under Editorial Consideration',
-    statusColor: 'text-amber-400 bg-amber-400/10 border-amber-400/30',
-    summary: 'An exploration of human solitude within high-density neon megacities, framed through classical Japanese haiku and cyberpunk free verse.',
-  },
-];
-
-const achievements = [
-  {
-    icon: Award,
-    title: 'Inkwell Laureate 2026',
-    desc: 'Awarded for exceptional worldbuilding in speculative fiction.',
-  },
-  {
-    icon: Sparkles,
-    title: 'Publisher Verified',
-    desc: 'Manuscripts certified by independent literary editors.',
-  },
-  {
-    icon: Feather,
-    title: '10K Reader Applauds',
-    desc: 'Verses shared and recited across 40+ countries.',
-  },
-];
-
 const Profile = () => {
-  const { user, isAuthenticated } = useAuthStore();
-  const { posts } = usePostStore();
+  const { user, isAuthenticated, openAuthModal, updateProfile } = useAuthStore();
+  const { posts, fetchPosts } = usePostStore();
   const [activeTab, setActiveTab] = useState('posts');
+  const [isEditing, setIsEditing] = useState(false);
+  const [copiedProfile, setCopiedProfile] = useState(false);
 
-  const displayUser = isAuthenticated && user ? user : {
-    name: 'Sourav Jha',
-    username: '@sourav_kalam',
-    role: 'Author & Full Stack Architect',
-    isVerified: true,
-    avatar: 'SJ',
+  // Edit Profile Form State
+  const [name, setName] = useState('');
+  const [role, setRole] = useState('');
+  const [bio, setBio] = useState('');
+  const [location, setLocation] = useState('');
+  const [website, setWebsite] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+
+  useEffect(() => {
+    if (posts.length === 0) fetchPosts('all');
+  }, [posts.length, fetchPosts]);
+
+  if (!isAuthenticated || !user) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[70vh] px-6 text-center max-w-2xl mx-auto">
+        <div className="w-14 h-14 rounded-2xl bg-kv-surface border border-kv-border flex items-center justify-center mb-4">
+          <Feather className="w-6 h-6 text-kv-primary" />
+        </div>
+        <h2 className="text-xl font-serif font-bold text-kv-text mb-2">Sign in to view your profile</h2>
+        <p className="text-sm text-kv-textMuted mb-6 max-w-sm">
+          Create an author or publisher account to publish works, manage stories, and connect with readers.
+        </p>
+        <button onClick={openAuthModal} className="kv-btn-primary px-6 py-2.5 text-sm">
+          Sign In / Create Account
+        </button>
+      </div>
+    );
+  }
+
+  const displayUser = user;
+  const userPosts = posts.filter(
+    (p) => p.author?.id === displayUser.id || p.author?.username === displayUser.username
+  );
+
+  const openEditModal = () => {
+    setName(displayUser.name || '');
+    setRole(displayUser.role || '');
+    setBio(displayUser.bio || '');
+    setLocation(displayUser.location || '');
+    setWebsite(displayUser.website || '');
+    setSaveError('');
+    setIsEditing(true);
   };
 
-  // Filter posts created by this user
-  const userPosts = posts.filter(
-    (p) => p.author?.name === displayUser.name || p.author?.username === displayUser.username
-  );
+  const handleSaveProfile = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    setSaveError('');
+    try {
+      await updateProfile({ name, role, bio, location, website });
+      setIsEditing(false);
+    } catch (err) {
+      setSaveError(err.message || 'Failed to update profile.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleShareProfile = () => {
+    navigator.clipboard?.writeText?.(window.location.href);
+    setCopiedProfile(true);
+    setTimeout(() => setCopiedProfile(false), 2000);
+  };
 
   return (
     <div className="flex flex-col h-full w-full max-w-2xl mx-auto border-r border-kv-border/50 bg-kv-background pb-24 transition-colors">
@@ -69,83 +86,97 @@ const Profile = () => {
             {displayUser.name}
             {displayUser.isVerified && <CheckCircle2 className="w-4 h-4 text-kv-primary" />}
           </h1>
-          <span className="text-xs text-kv-textMuted font-mono">Author profile</span>
+          <span className="text-xs text-kv-textMuted font-mono">{displayUser.role}</span>
         </div>
-        <button className="p-2 text-kv-textMuted hover:text-kv-text transition-colors rounded-xl hover:bg-kv-surface border border-kv-border/50">
-          <Share2 className="w-4 h-4" />
+        <button
+          onClick={handleShareProfile}
+          className="flex items-center gap-1.5 px-3 py-2 text-kv-textMuted hover:text-kv-text transition-colors rounded-xl hover:bg-kv-surface border border-kv-border/50 text-xs"
+        >
+          {copiedProfile ? <Check className="w-3.5 h-3.5 text-kv-success" /> : <Share2 className="w-4 h-4" />}
+          {copiedProfile && <span>Copied</span>}
         </button>
       </header>
 
-      {/* ── Cinematic Profile Banner ── */}
-      <div className="h-52 w-full relative overflow-hidden" style={{ background: 'linear-gradient(135deg, rgb(var(--kv-surface)) 0%, rgb(var(--kv-background)) 50%, rgb(var(--kv-surfaceHover)) 100%)' }}>
-        <div className="absolute inset-0" style={{ background: 'radial-gradient(circle at top right, rgb(var(--kv-primary) / 0.25), transparent 70%)' }} />
-        <div className="absolute inset-0" style={{ background: 'radial-gradient(circle at bottom left, rgb(var(--kv-primary) / 0.12), transparent 60%)' }} />
-        <div className="absolute inset-0 opacity-20 bg-[url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80')] bg-cover bg-center mix-blend-screen" />
-        <div className="absolute bottom-3 right-6 px-3 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/10 text-white/80 text-[11px] font-mono">
-          Verified Creator
-        </div>
+      {/* ── Profile Banner ── */}
+      <div
+        className="h-44 w-full relative overflow-hidden"
+        style={{
+          background:
+            'linear-gradient(135deg, rgb(var(--kv-surface)) 0%, rgb(var(--kv-background)) 55%, rgb(var(--kv-surfaceHover)) 100%)',
+        }}
+      >
+        <div
+          className="absolute inset-0"
+          style={{
+            background: 'radial-gradient(circle at top right, rgb(var(--kv-primary) / 0.22), transparent 70%)',
+          }}
+        />
       </div>
 
       {/* ── Avatar & Action Header ── */}
       <div className="relative flex justify-end px-6 pt-4 h-16">
         <div className="absolute -top-16 left-6 p-1.5 bg-kv-background rounded-3xl z-10 transition-colors">
           <div className="w-28 h-28 rounded-2xl bg-kv-primary flex items-center justify-center text-3xl text-white font-bold border-2 border-kv-surface shadow-2xl">
-            {displayUser.avatar || 'SJ'}
+            {displayUser.avatar || displayUser.name?.charAt(0) || 'A'}
           </div>
         </div>
 
-        <button className="flex items-center gap-2 px-4 h-10 bg-kv-surface border border-kv-border hover:bg-kv-surfaceHover text-kv-text rounded-xl font-semibold text-xs transition-colors shadow-sm">
+        <button
+          onClick={openEditModal}
+          className="flex items-center gap-2 px-4 h-10 bg-kv-surface border border-kv-border hover:bg-kv-surfaceHover text-kv-text rounded-xl font-semibold text-xs transition-colors shadow-sm"
+        >
           <Edit3 className="w-3.5 h-3.5" />
-          Edit Folio
+          Edit Profile
         </button>
       </div>
 
-      {/* ── Profile Bio & Meta ── */}
-      <div className="px-6 mt-3">
-        <div className="flex items-center gap-2">
-          <h2 className="text-2xl font-serif font-bold text-kv-text leading-tight">
-            {displayUser.name}
-          </h2>
-          <ShieldCheck className="w-4 h-4 text-kv-primary" title="Verified Author" />
-        </div>
+      {/* ── Bio & Stats ── */}
+      <div className="px-6 pt-3 pb-2">
+        <h2 className="text-2xl font-serif font-bold text-kv-text flex items-center gap-2">
+          {displayUser.name}
+          {displayUser.isVerified && <CheckCircle2 className="w-4 h-4 text-kv-primary" />}
+        </h2>
         <p className="text-kv-textMuted text-xs font-mono">{displayUser.username} · {displayUser.role}</p>
 
         <p className="text-kv-text mt-3 text-sm leading-relaxed max-w-xl">
-          Weaving high-concept speculative fiction and contemplative verse. Exploring the boundary where code meets consciousness and rhythm meets philosophy.
+          {displayUser.bio || 'Literary creator on KalamVerse.'}
         </p>
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-4 text-xs text-kv-textMuted">
-          <div className="flex items-center gap-1">
-            <MapPin className="w-3.5 h-3.5" />
-            <span>New Delhi & Worldwide</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <LinkIcon className="w-3.5 h-3.5" />
-            <a href="#" className="text-kv-primary hover:underline">kalamverse.com/author</a>
-          </div>
+          {displayUser.location && (
+            <div className="flex items-center gap-1">
+              <MapPin className="w-3.5 h-3.5" />
+              <span>{displayUser.location}</span>
+            </div>
+          )}
+          {displayUser.website && (
+            <div className="flex items-center gap-1">
+              <LinkIcon className="w-3.5 h-3.5" />
+              <a href={displayUser.website} target="_blank" rel="noreferrer" className="text-kv-primary hover:underline">
+                {displayUser.website}
+              </a>
+            </div>
+          )}
           <div className="flex items-center gap-1">
             <Calendar className="w-3.5 h-3.5" />
-            <span>Joined 2026</span>
+            <span>Joined {displayUser.joinedDate || '2026'}</span>
           </div>
         </div>
 
-        {/* Stats Row */}
-        <div className="flex items-center gap-6 mt-4 text-xs border-y border-kv-border/40 py-3">
+        <div className="flex gap-6 mt-4 pt-3 border-t border-kv-border/40 text-xs">
           <div>
-            <span className="text-sm font-bold text-kv-text mr-1">3</span>
-            <span className="text-kv-textMuted">Manuscripts</span>
+            <span className="text-sm font-bold text-kv-text mr-1">{userPosts.length}</span>
+            <span className="text-kv-textMuted">Published Works</span>
           </div>
           <div>
-            <span className="text-sm font-bold text-kv-text mr-1">14.2K</span>
-            <span className="text-kv-textMuted">Folio Reads</span>
+            <span className="text-sm font-bold text-kv-text mr-1">{displayUser.followersCount || 0}</span>
+            <span className="text-kv-textMuted">Connections</span>
           </div>
           <div>
-            <span className="text-sm font-bold text-kv-text mr-1">1.8K</span>
-            <span className="text-kv-textMuted">Bookmarks</span>
-          </div>
-          <div>
-            <span className="text-sm font-bold text-emerald-400 mr-1">4</span>
-            <span className="text-kv-textMuted">Publisher Inquiries</span>
+            <span className="text-sm font-bold text-kv-primary mr-1">
+              {userPosts.filter((p) => p.type === 'story').length}
+            </span>
+            <span className="text-kv-textMuted">Stories</span>
           </div>
         </div>
       </div>
@@ -153,10 +184,9 @@ const Profile = () => {
       {/* ── Tabs ── */}
       <div className="flex w-full mt-4 border-b border-kv-border/50">
         {[
-          { id: 'posts',  label: 'Posts' },
-          { id: 'folio',  label: 'Works' },
-          { id: 'awards', label: 'Badges' },
-          { id: 'about',  label: 'About' },
+          { id: 'posts', label: 'Posts' },
+          { id: 'folio', label: 'Stories' },
+          { id: 'about', label: 'About' },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -183,7 +213,7 @@ const Profile = () => {
             ) : (
               <div className="py-14 text-center text-kv-textMuted">
                 <Feather className="w-8 h-8 mx-auto mb-2 opacity-30" />
-                <p className="font-serif italic text-sm">No stanzas published yet.</p>
+                <p className="font-serif italic text-sm">No works published yet.</p>
               </div>
             )}
           </div>
@@ -191,81 +221,127 @@ const Profile = () => {
 
         {activeTab === 'folio' && (
           <div className="p-6 space-y-4">
-            {manuscripts.map((m) => (
-              <div
-                key={m.title}
-                className="p-5 rounded-2xl border border-kv-border bg-kv-surface/60 hover:border-kv-primary/50 transition-all shadow-sm group"
-              >
-                <div className="flex items-start justify-between gap-3 mb-2">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-12 bg-kv-primary rounded-lg flex items-center justify-center text-white shadow-md">
-                      <Book className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h3 className="font-serif font-bold text-base text-kv-text group-hover:text-kv-primary transition-colors">
-                        {m.title}
-                      </h3>
-                      <p className="text-xs text-kv-textMuted">{m.genre} · {m.wordCount}</p>
-                    </div>
-                  </div>
-                  <span className={clsx('px-2.5 py-1 rounded-full text-[10px] font-semibold border', m.statusColor)}>
-                    {m.status}
-                  </span>
-                </div>
-
-                <p className="text-xs text-kv-textMuted leading-relaxed mb-4 mt-2">
-                  {m.summary}
-                </p>
-
-                <div className="flex items-center justify-between pt-3 border-t border-kv-border/40">
-                  <span className="text-[11px] text-kv-textMuted font-mono">Copyright protected</span>
-                  <button className="px-3.5 py-1.5 rounded-xl bg-kv-surface border border-kv-border text-xs font-semibold text-kv-text hover:bg-kv-primary hover:text-white transition-all">
-                    View Folio Excerpt
-                  </button>
-                </div>
+            {userPosts.filter((p) => p.type === 'story').length > 0 ? (
+              userPosts
+                .filter((p) => p.type === 'story')
+                .map((m) => <FeedPost key={m.id} post={m} />)
+            ) : (
+              <div className="py-12 text-center text-kv-textMuted">
+                <Book className="w-8 h-8 mx-auto mb-2 opacity-30" />
+                <p className="font-serif italic text-sm">No stories published yet.</p>
               </div>
-            ))}
-          </div>
-        )}
-
-        {activeTab === 'awards' && (
-          <div className="p-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {achievements.map((ach) => {
-              const Icon = ach.icon;
-              return (
-                <div
-                  key={ach.title}
-                  className="p-4 rounded-2xl border border-kv-border bg-kv-surface/60 text-center flex flex-col items-center"
-                >
-                  <div className="w-12 h-12 rounded-2xl bg-kv-primary/10 border border-kv-primary/30 flex items-center justify-center text-kv-primary mb-3 shadow-sm">
-                    <Icon className="w-6 h-6" />
-                  </div>
-                  <h4 className="font-serif font-bold text-sm text-kv-text mb-1">{ach.title}</h4>
-                  <p className="text-[11px] text-kv-textMuted leading-relaxed">{ach.desc}</p>
-                </div>
-              );
-            })}
+            )}
           </div>
         )}
 
         {activeTab === 'about' && (
-          <div className="p-6 space-y-6">
+          <div className="p-6 space-y-4">
             <div>
-              <h3 className="text-base font-serif font-bold text-kv-text mb-2">Artistic Statement</h3>
+              <h3 className="text-base font-serif font-bold text-kv-text mb-2">Bio</h3>
               <p className="text-xs sm:text-sm text-kv-textMuted leading-relaxed">
-                I explore how technology shapes emotion and narrative structure. Every piece begins with an existential inquiry: what remains human when everything around us is simulated?
+                {displayUser.bio || 'No bio added yet.'}
               </p>
             </div>
-
             <div>
-              <h3 className="text-base font-serif font-bold text-kv-text mb-2">Publishing & Representation Status</h3>
-              <p className="text-xs sm:text-sm text-kv-textMuted leading-relaxed">
-                Currently open to traditional print offers and audio serialization rights. Represented across digital distribution platforms through KalamVerse VerseConnect.
-              </p>
+              <h3 className="text-base font-serif font-bold text-kv-text mb-1">Role</h3>
+              <p className="text-xs sm:text-sm text-kv-textMuted">{displayUser.role}</p>
             </div>
           </div>
         )}
       </div>
+
+      {/* ── Edit Profile Modal ── */}
+      {isEditing && (
+        <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+          <div className="w-full max-w-md bg-kv-surface border border-kv-border rounded-3xl shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-kv-border">
+              <h3 className="font-serif text-lg font-bold text-kv-text">Edit Profile</h3>
+              <button
+                onClick={() => setIsEditing(false)}
+                className="p-1.5 rounded-full text-kv-textMuted hover:text-kv-text hover:bg-kv-surfaceHover"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveProfile} className="p-6 space-y-3.5">
+              <div>
+                <label className="text-[11px] font-mono uppercase text-kv-textMuted block mb-1">Display Name</label>
+                <input
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full bg-kv-background border border-kv-border rounded-xl px-3.5 py-2 text-sm text-kv-text focus:outline-none focus:border-kv-primary"
+                />
+              </div>
+
+              <div>
+                <label className="text-[11px] font-mono uppercase text-kv-textMuted block mb-1">Role / Title</label>
+                <input
+                  type="text"
+                  value={role}
+                  onChange={(e) => setRole(e.target.value)}
+                  placeholder="Poet & Speculative Writer"
+                  className="w-full bg-kv-background border border-kv-border rounded-xl px-3.5 py-2 text-sm text-kv-text focus:outline-none focus:border-kv-primary"
+                />
+              </div>
+
+              <div>
+                <label className="text-[11px] font-mono uppercase text-kv-textMuted block mb-1">Bio</label>
+                <textarea
+                  rows={3}
+                  value={bio}
+                  onChange={(e) => setBio(e.target.value)}
+                  className="w-full bg-kv-background border border-kv-border rounded-xl px-3.5 py-2 text-sm text-kv-text focus:outline-none focus:border-kv-primary resize-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[11px] font-mono uppercase text-kv-textMuted block mb-1">Location</label>
+                  <input
+                    type="text"
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                    placeholder="New Delhi, India"
+                    className="w-full bg-kv-background border border-kv-border rounded-xl px-3.5 py-2 text-sm text-kv-text focus:outline-none focus:border-kv-primary"
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] font-mono uppercase text-kv-textMuted block mb-1">Website</label>
+                  <input
+                    type="url"
+                    value={website}
+                    onChange={(e) => setWebsite(e.target.value)}
+                    placeholder="https://..."
+                    className="w-full bg-kv-background border border-kv-border rounded-xl px-3.5 py-2 text-sm text-kv-text focus:outline-none focus:border-kv-primary"
+                  />
+                </div>
+              </div>
+
+              {saveError && (
+                <p className="text-xs text-kv-danger bg-kv-danger/10 border border-kv-danger/30 rounded-xl px-3 py-2">
+                  {saveError}
+                </p>
+              )}
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsEditing(false)}
+                  className="kv-btn-secondary px-4 py-2 text-xs"
+                >
+                  Cancel
+                </button>
+                <button type="submit" disabled={saving} className="kv-btn-primary px-5 py-2 text-xs">
+                  {saving ? 'Saving...' : 'Save Changes'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

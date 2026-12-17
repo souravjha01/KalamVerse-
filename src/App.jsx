@@ -9,13 +9,19 @@ import Explore from './pages/Explore';
 import Messages from './pages/Messages';
 import Notifications from './pages/Notifications';
 import useThemeStore, { applyThemeToDom } from './store/useThemeStore';
+import useAuthStore from './store/useAuthStore';
 
 function App() {
   const { theme } = useThemeStore();
+  const { refreshUser } = useAuthStore();
 
   useEffect(() => {
     applyThemeToDom(theme);
   }, [theme]);
+
+  useEffect(() => {
+    refreshUser();
+  }, [refreshUser]);
 
   return (
     <Router>

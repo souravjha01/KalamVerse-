@@ -6,8 +6,8 @@ import usePostStore from '../../store/usePostStore';
 
 const POST_TYPES = [
   { id: 'thought', label: 'Thought', icon: MessageSquare, placeholder: "What's on your mind?" },
-  { id: 'poem',    label: 'Poem',    icon: Feather,        placeholder: 'Write a poem… any form works.' },
-  { id: 'story',   label: 'Story',   icon: BookOpen,       placeholder: 'Start with a scene or an opening line…' },
+  { id: 'poem', label: 'Poem', icon: Feather, placeholder: 'Write a poem… any form works.' },
+  { id: 'story', label: 'Story', icon: BookOpen, placeholder: 'Start with a scene or an opening line…' },
 ];
 
 const CreatePost = () => {
@@ -23,30 +23,16 @@ const CreatePost = () => {
   const maxChars = postType === 'thought' ? 280 : 4000;
   const charRatio = Math.min(charCount / maxChars, 1);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!content.trim()) return;
 
-    const newPost = {
-      id: `post-${Date.now()}`,
+    await addPost({
       type: postType,
-      title: postType === 'story' ? 'Draft Excerpt' : null,
-      author: {
-        name: user?.name || 'Sourav Jha',
-        role: user?.role || 'Author & Creator',
-        isVerified: true,
-        avatar: user?.avatar || 'SJ',
-        username: user?.username || '@sourav_kalam',
-      },
-      timestamp: 'Just now',
-      genre: postType === 'poem' ? 'Contemporary Poetry' : postType === 'story' ? 'Sci-Fi Short' : 'Writer Insight',
+      title: postType === 'story' ? 'Draft Excerpt' : '',
+      genre: postType === 'poem' ? 'Contemporary Poetry' : postType === 'story' ? 'Short Fiction' : 'Writer Insight',
       content: content.trim(),
-      stats: { likes: 0, comments: 0, reposts: 0 },
-      isLikedByMe: false,
-      isBookmarkedByMe: false,
-    };
-
-    addPost(newPost);
+    });
     setContent('');
     setIsFocused(false);
   };

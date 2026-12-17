@@ -1,18 +1,21 @@
 import React, { useState } from 'react';
-import { MessageCircle, Heart, Repeat2, Bookmark, MoreHorizontal, CheckCircle2, Volume2, VolumeX, Share2, Sparkles } from 'lucide-react';
+import { MessageCircle, Heart, Repeat2, Bookmark, CheckCircle2, Volume2, Share2, Trash2 } from 'lucide-react';
 import clsx from 'clsx';
 import usePostStore from '../../store/usePostStore';
+import useAuthStore from '../../store/useAuthStore';
 
 const FeedPost = ({ post }) => {
-  const { toggleLike, toggleBookmark, openStoryReader } = usePostStore();
+  const { toggleLike, toggleBookmark, openStoryModal, addComment, deletePost } = usePostStore();
+  const { user, isAuthenticated, openAuthModal } = useAuthStore();
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showCommentInput, setShowCommentInput] = useState(false);
-  const [comments, setComments] = useState([]);
   const [newComment, setNewComment] = useState('');
 
   const isLiked = post.isLikedByMe || false;
   const isBookmarked = post.isBookmarkedByMe || false;
+  const isOwner = Boolean(isAuthenticated && user?.id && post.author?.id === user.id);
+  const postComments = post.comments || [];
 
   const handleShare = () => {
     navigator.clipboard?.writeText?.(post.content);
@@ -20,11 +23,26 @@ const FeedPost = ({ post }) => {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleAddComment = (e) => {
+  const handleAddComment = async (e) => {
     e.preventDefault();
     if (!newComment.trim()) return;
-    setComments([...comments, { text: newComment.trim(), time: 'Just now', user: 'You' }]);
+    if (!isAuthenticated) {
+      openAuthModal();
+      return;
+    }
+    const text = newComment.trim();
     setNewComment('');
+    await addComment(post.id, text);
+  };
+
+  const handleLike = () => {
+    if (!isAuthenticated) return openAuthModal();
+    toggleLike(post.id);
+  };
+
+  const handleBookmark = () => {
+    if (!isAuthenticated) return openAuthModal();
+    toggleBookmark(post.id);
   };
 
   // ── Render Content Types ──
@@ -91,7 +109,7 @@ const FeedPost = ({ post }) => {
       case 'story':
         return (
           <div
-            onClick={() => openStoryReader(post)}
+            onClick={() => openStoryModal(post)}
             className="my-3 rounded-2xl overflow-hidden border border-kv-border/60 hover:border-kv-primary/40 transition-all duration-300 bg-kv-surface/50 shadow-sm cursor-pointer group/card"
           >
             {post.coverImage && (
@@ -189,6 +207,15 @@ const FeedPost = ({ post }) => {
           >
             <Share2 className="w-4 h-4" />
           </button>
+          {isOwner && (
+            <button
+              onClick={() => deletePost(post.id)}
+              className="p-1.5 rounded-xl text-kv-textMuted hover:text-kv-danger hover:bg-kv-danger/10 transition-colors"
+              title="Delete Post"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -211,30 +238,30 @@ const FeedPost = ({ post }) => {
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:text-sky-400 hover:bg-sky-400/10 transition-colors"
           >
             <MessageCircle className="w-4 h-4" />
-            <span>{(post.stats.comments || 0) + comments.length}</span>
+            <span>{post.stats?.comments || postComments.length || 0}</span>
           </button>
 
           {/* Reposts */}
           <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:text-emerald-400 hover:bg-emerald-400/10 transition-colors">
             <Repeat2 className="w-4 h-4" />
-            <span>{post.stats.reposts || 0}</span>
+            <span>{post.stats?.reposts || 0}</span>
           </button>
 
           {/* Likes */}
           <button
-            onClick={() => toggleLike(post.id)}
+            onClick={handleLike}
             className={clsx(
               'flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all',
               isLiked ? 'text-rose-500 bg-rose-500/10' : 'hover:text-rose-500 hover:bg-rose-500/10'
             )}
           >
             <Heart className={clsx('w-4 h-4 transition-transform', isLiked && 'fill-current scale-110')} />
-            <span>{post.stats.likes || 0}</span>
+            <span>{post.stats?.likes || 0}</span>
           </button>
 
           {/* Bookmark */}
           <button
-            onClick={() => toggleBookmark(post.id)}
+            onClick={handleBookmark}
             className={clsx(
               'ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all',
               isBookmarked ? 'text-kv-primary bg-kv-primary/10' : 'hover:text-kv-primary hover:bg-kv-primary/10'
@@ -248,10 +275,10 @@ const FeedPost = ({ post }) => {
         {/* ── Expandable Comments ── */}
         {showCommentInput && (
           <div className="mt-4 pt-3 border-t border-kv-border/40 space-y-3 animate-in fade-in duration-200">
-            {comments.map((c, idx) => (
-              <div key={idx} className="p-2.5 rounded-xl bg-kv-surface/60 border border-kv-border/50 text-xs text-kv-text">
-                <span className="font-semibold text-kv-primary mr-1.5">{c.user}:</span>
-                <span>{c.text}</span>
+            {postComments.map((c) => (
+              <div key={c.id} className="p-2.5 rounded-xl bg-kv-surface/60 border border-kv-border/50 text-xs text-kv-text">
+                <span className="font-semibold text-kv-primary mr-1.5">{c.author_name || 'Author'}:</span>
+                <span>{c.content}</span>
               </div>
             ))}
 

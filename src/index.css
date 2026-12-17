@@ -2,97 +2,99 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ── 1. Midnight Slate (Default — GitHub Dark & Cobalt Blue) ─ */
+:root,
+.dark,
+html.theme-cosmic {
+  --kv-background: 13 17 23;
+  --kv-surface: 22 27 34;
+  --kv-surfaceHover: 33 38 45;
+  --kv-border: 48 54 61;
+  --kv-text: 240 246 252;
+  --kv-textMuted: 139 148 158;
+  --kv-primary: 47 129 247;
+  --kv-primaryHover: 88 166 255;
+  --kv-accent: 210 153 34;
+  --kv-accentMuted: 69 44 10;
+  --kv-success: 16 185 129;
+  --kv-danger: 248 81 73;
+  --kv-glow: rgba(47, 129, 247, 0.22);
+}
+
+/* ── 2. Oceanic Navy (X Dim / Deep Navy & Sky Blue) ────────── */
+html.theme-velvet {
+  --kv-background: 21 32 43;
+  --kv-surface: 30 45 61;
+  --kv-surfaceHover: 39 57 77;
+  --kv-border: 56 77 99;
+  --kv-text: 247 249 249;
+  --kv-textMuted: 139 152 165;
+  --kv-primary: 56 189 248;
+  --kv-primaryHover: 125 211 252;
+  --kv-accent: 245 158 11;
+  --kv-accentMuted: 69 44 10;
+  --kv-success: 16 185 129;
+  --kv-danger: 244 63 94;
+  --kv-glow: rgba(56, 189, 248, 0.22);
+}
+
+/* ── 3. Warm Espresso (Rich Brown & Warm Amber) ────────────── */
+html.theme-parchment {
+  --kv-background: 35 27 21;
+  --kv-surface: 48 37 29;
+  --kv-surfaceHover: 62 48 38;
+  --kv-border: 84 66 53;
+  --kv-text: 250 245 240;
+  --kv-textMuted: 184 166 150;
+  --kv-primary: 245 158 11;
+  --kv-primaryHover: 251 191 36;
+  --kv-accent: 234 88 12;
+  --kv-accentMuted: 76 42 14;
+  --kv-success: 16 185 129;
+  --kv-danger: 239 68 68;
+  --kv-glow: rgba(245, 158, 11, 0.24);
+}
+
+/* ── 4. Forest Pine (Deep Pine Green & Emerald) ────────────── */
+html.theme-amber {
+  --kv-background: 15 36 29;
+  --kv-surface: 23 51 41;
+  --kv-surfaceHover: 32 68 55;
+  --kv-border: 46 92 75;
+  --kv-text: 236 253 245;
+  --kv-textMuted: 148 184 168;
+  --kv-primary: 16 185 129;
+  --kv-primaryHover: 52 211 153;
+  --kv-accent: 245 158 11;
+  --kv-accentMuted: 68 44 8;
+  --kv-success: 16 185 129;
+  --kv-danger: 239 68 68;
+  --kv-glow: rgba(16, 185, 129, 0.24);
+}
+
+/* ── 5. Pure Daylight (Clean Light — Stripe / Notion Style) ── */
+html.light,
+html.theme-aurora {
+  --kv-background: 248 250 252;
+  --kv-surface: 255 255 255;
+  --kv-surfaceHover: 241 245 249;
+  --kv-border: 226 232 240;
+  --kv-text: 15 23 42;
+  --kv-textMuted: 100 116 139;
+  --kv-primary: 37 99 235;
+  --kv-primaryHover: 29 78 216;
+  --kv-accent: 217 119 6;
+  --kv-accentMuted: 254 243 199;
+  --kv-success: 5 150 105;
+  --kv-danger: 220 38 38;
+  --kv-glow: rgba(37, 99, 235, 0.16);
+}
+
 @layer base {
-  /* ── 1. GitHub Obsidian (Default — Neutral Dark & Cobalt Blue) ─ */
-  :root,
-  .dark,
-  html.theme-cosmic {
-    --kv-background:    13 17 23;
-    --kv-surface:       22 27 34;
-    --kv-surfaceHover:  33 38 45;
-    --kv-border:        48 54 61;
-    --kv-text:          240 246 252;
-    --kv-textMuted:     139 148 158;
-    --kv-primary:       47 129 247;
-    --kv-primaryHover:  88 166 255;
-    --kv-accent:        210 153 34;
-    --kv-accentMuted:   69 44 10;
-    --kv-success:       16 185 129;
-    --kv-danger:        248 81 73;
-    --kv-glow:          rgba(47, 129, 247, 0.22);
-  }
-
-  /* ── 2. Crimson Carbon (Matte Dark & Ruby Red) ─────────────── */
-  html.theme-velvet {
-    --kv-background:    18 18 18;
-    --kv-surface:       28 28 30;
-    --kv-surfaceHover:  42 42 45;
-    --kv-border:        56 56 60;
-    --kv-text:          245 245 247;
-    --kv-textMuted:     152 152 157;
-    --kv-primary:       225 29 72;
-    --kv-primaryHover:  244 63 94;
-    --kv-accent:        245 158 11;
-    --kv-accentMuted:   69 44 10;
-    --kv-success:       16 185 129;
-    --kv-danger:        239 68 68;
-    --kv-glow:          rgba(225, 29, 72, 0.24);
-  }
-
-  /* ── 3. Emerald Carbon (Dark Forest & Enterprise Emerald) ──── */
-  html.theme-parchment {
-    --kv-background:    11 17 15;
-    --kv-surface:       19 28 24;
-    --kv-surfaceHover:  27 40 34;
-    --kv-border:        40 58 50;
-    --kv-text:          236 253 245;
-    --kv-textMuted:     134 163 151;
-    --kv-primary:       16 185 129;
-    --kv-primaryHover:  52 211 153;
-    --kv-accent:        245 158 11;
-    --kv-accentMuted:   68 38 8;
-    --kv-success:       16 185 129;
-    --kv-danger:        239 68 68;
-    --kv-glow:          rgba(16, 185, 129, 0.22);
-  }
-
-  /* ── 4. Cloudflare Amber (Warm Charcoal & Burnt Orange) ────── */
-  html.theme-amber {
-    --kv-background:    20 17 15;
-    --kv-surface:       30 26 23;
-    --kv-surfaceHover:  42 36 32;
-    --kv-border:        61 53 46;
-    --kv-text:          250 247 245;
-    --kv-textMuted:     168 159 151;
-    --kv-primary:       234 88 12;
-    --kv-primaryHover:  249 115 22;
-    --kv-accent:        234 179 8;
-    --kv-accentMuted:   68 44 8;
-    --kv-success:       16 185 129;
-    --kv-danger:        239 68 68;
-    --kv-glow:          rgba(234, 88, 12, 0.24);
-  }
-
-  /* ── 5. Pure Daylight (Clean Light — Stripe / Notion Style) ── */
-  html.light,
-  html.theme-aurora {
-    --kv-background:    248 250 252;
-    --kv-surface:       255 255 255;
-    --kv-surfaceHover:  241 245 249;
-    --kv-border:        226 232 240;
-    --kv-text:          15 23 42;
-    --kv-textMuted:     100 116 139;
-    --kv-primary:       37 99 235;
-    --kv-primaryHover:  29 78 216;
-    --kv-accent:        217 119 6;
-    --kv-accentMuted:   254 243 199;
-    --kv-success:       5 150 105;
-    --kv-danger:        220 38 38;
-    --kv-glow:          rgba(37, 99, 235, 0.16);
-  }
 
   /* ── Base Reset & Typography ─────────────────────────────── */
-  html, body {
+  html,
+  body {
     @apply bg-kv-background text-kv-text antialiased m-0 p-0;
     font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
     transition: background-color 0.35s ease, color 0.35s ease;
@@ -105,14 +107,36 @@
   }
 
   /* ── Scrollbar ───────────────────────────────────────────── */
-  ::-webkit-scrollbar       { width: 5px; height: 5px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: rgb(var(--kv-border)); border-radius: 99px; }
-  ::-webkit-scrollbar-thumb:hover { background: rgb(var(--kv-textMuted)); }
+  ::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--kv-border));
+    border-radius: 99px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--kv-textMuted));
+  }
 
   *:focus-visible {
     outline: 2px solid rgb(var(--kv-primary));
     outline-offset: 2px;
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill {
+    -webkit-text-fill-color: rgb(var(--kv-text));
+    -webkit-box-shadow: 0 0 0px 1000px rgb(var(--kv-background)) inset;
+    transition: background-color 5000s ease-in-out 0s;
   }
 }
 
@@ -126,6 +150,7 @@
     @apply hover:shadow-[0_6px_24px_var(--kv-glow)] hover:-translate-y-0.5;
     transition: all 0.25s ease;
   }
+
   .kv-card-hover:hover {
     border-color: rgb(var(--kv-primary) / 0.5);
   }
@@ -148,28 +173,24 @@
   }
 
   .kv-btn-primary {
-    @apply bg-kv-primary hover:bg-kv-primaryHover text-white font-semibold rounded-xl
-           transition-all duration-200
-           hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97];
+    @apply bg-kv-primary hover:bg-kv-primaryHover text-white font-semibold rounded-xl transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97];
     box-shadow: 0 0 18px var(--kv-glow);
   }
+
   .kv-btn-primary:hover {
     box-shadow: 0 0 26px var(--kv-glow);
   }
 
   .kv-btn-secondary {
-    @apply bg-kv-surface hover:bg-kv-surfaceHover text-kv-text font-semibold rounded-xl border border-kv-border
-           transition-all duration-200 active:scale-[0.97];
+    @apply bg-kv-surface hover:bg-kv-surfaceHover text-kv-text font-semibold rounded-xl border border-kv-border transition-all duration-200 active:scale-[0.97];
   }
+
   .kv-btn-secondary:hover {
     border-color: rgb(var(--kv-primary) / 0.5);
   }
 
   .kv-input {
-    @apply w-full bg-kv-background border border-kv-border rounded-xl px-4 py-3
-           text-kv-text placeholder-kv-textMuted
-           focus:outline-none focus:border-kv-primary
-           transition-colors duration-150;
+    @apply w-full bg-kv-background border border-kv-border rounded-xl px-4 py-3 text-kv-text placeholder-kv-textMuted focus:outline-none focus:border-kv-primary transition-colors duration-150;
   }
 }
 
@@ -178,17 +199,31 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
-.scrollbar-none::-webkit-scrollbar { display: none; }
 
-.glow-primary { box-shadow: 0 0 28px var(--kv-glow); }
-.glow-card    { box-shadow: 0 8px 32px -8px rgba(0, 0, 0, 0.38); }
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.glow-primary {
+  box-shadow: 0 0 28px var(--kv-glow);
+}
+
+.glow-card {
+  box-shadow: 0 8px 32px -8px rgba(0, 0, 0, 0.38);
+}
 
 @keyframes shimmer {
-  0%   { background-position: -200% 0; }
-  100% { background-position:  200% 0; }
+  0% {
+    background-position: -200% 0;
+  }
+
+  100% {
+    background-position: 200% 0;
+  }
 }
+
 .shimmer-mask {
-  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.07) 50%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.07) 50%, transparent 100%);
   background-size: 200% 100%;
   animation: shimmer 2.8s infinite;
 }
